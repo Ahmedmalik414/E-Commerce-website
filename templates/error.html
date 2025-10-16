@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Luxora - Error{% endblock %}
+{% block content %}
+    <section id="error" style="padding: 4rem 0; background-color: var(--gray-100); text-align: center;">
+        <div class="container">
+            <h2 class="font-display" style="color: var(--red-600);">Something Went Wrong</h2>
+            <p style="margin: 1rem 0; color: var(--gray-600);">{{ error }}</p>
+            <a href="{{ url_for('index') }}" style="background: var(--gold); color: var(--black); padding: 0.75rem 1.5rem; border-radius: 4px; text-decoration: none;">Return to Home</a>
+        </div>
+    </section>
+{% endblock %}

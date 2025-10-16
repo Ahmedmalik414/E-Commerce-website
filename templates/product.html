@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Luxora - {{ product.name }}{% endblock %}
+{% block content %}
+    <section id="product-details" style="padding: 4rem 0; background-color: var(--gray-100);">
+        <div class="container">
+            <div class="product-card" style="max-width: 600px; margin: 0 auto;">
+                <img src="{{ product.image_url }}" alt="{{ product.name }}">
+                <div class="product-details">
+                    <h3 class="font-display">{{ product.name }}</h3>
+                    <p>{{ product.description }}</p>
+                    <p class="price">${{ "%.2f" | format(product.price) }}</p>
+                    <p>Discount: ${{ "%.2f" | format(product.price * 0.20) }}</p> <!-- Discount amount -->
+                    <p>Discounted Price: ${{ "%.2f" | format(product.price * 0.80) }}</p> <!-- Price after 20% discount -->
+                    <button class="add-to-cart-btn" data-id="{{ product.id }}">Add to Cart</button>
+                    <p class="date-added">Added on {{ product.date_added }}</p>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}
+{% block scripts %}
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.add-to-cart-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    const id = button.dataset.id;
+                    fetch(`/add_to_cart/${id}`, { method: 'POST' })
+                        .then(response => response.json())
+                        .then(data => alert(data.message))
+                        .catch(error => console.error('Error:', error));
+                });
+            });
+        })
+    </script>
+{% endblock %}

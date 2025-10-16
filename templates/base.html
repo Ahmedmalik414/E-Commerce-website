@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>{% block title %}Luxora{% endblock %}</title>
+</head>
+<body>
+    <header id="navbar">
+        <div class="container">
+            <a href="{{ url_for('index') }}" class="logo">Luxora</a>
+            <nav class="desktop">
+                <a href="{{ url_for('index') }}#hero">Home</a>
+                <a href="{{ url_for('index') }}#products">Products</a>
+                <a href="{{ url_for('cart') }}">Cart</a>
+                <a href="{{ url_for('seller') }}">Become Seller</a>
+
+                {% if session.get('loggedin') %}
+                    <a href="{{ url_for('admin') }}">Admin Panel</a>
+                    <a href="{{ url_for('orders') }}">Orders</a>
+                    <a href="{{ url_for('logout') }}">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}">Admin options</a>
+                {% endif %}
+            </nav>
+            <div class="cta desktop">
+                <a href="{{ url_for('cart') }}" id="cart">Cart</a>
+                <button id="chatbotToggle">
+                    <i class="fas fa-comment-dots"></i>
+                    <span>Chat</span>
+                </button>
+                <button id="modeToggle">
+                    <i class="fas fa-moon"></i>
+                    <span>Mode</span>
+                </button>
+            </div>
+            
+        </div>
+    
+    </header>
+
+    <div class="navbar-spacer"></div>
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="social-links">
+                <a href="https://www.instagram.com/" ><i class="fab fa-instagram fa-lg"></i></a>
+                <a href="#"><i class="fab fa-twitter fa-lg"></i></a>
+                <a href="https://www.linkedin.com"><i class="fab fa-linkedin fa-lg"></i></a>
+                <a href="https://www.facebook.com/" target="blank"><i class="fab fa-facebook fa-lg"></i></a>
+            </div>
+            <p>© 2025 Luxora. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <div id="chatbotModal">
+        <div class="modal-content">
+            <button id="closeChatbotModal" class="close-btn"><i class="fas fa-times"></i></button>
+            <h3>Luxora Chat Assistant</h3>
+            <div id="chatContent">
+                <p class="bot-message">Welcome to Luxora Concierge. Our dedicated team is here to assist with price checks and exclusive queries.</p>
+            </div>
+            <input type="text" id="chatInputField" placeholder="Type your message...">
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}
+    {% endblock %}
+</body>
+</html>

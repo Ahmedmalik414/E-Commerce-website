@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Luxora - Cart{% endblock %}
+{% block content %}
+    <section id="cart" style="padding: 4rem 0; background-color: var(--gray-100);">
+        <div class="container">
+            <h2 class="font-display" style="text-align: center; margin-bottom: 2rem;">Your Cart</h2>
+            <div class="product-grid">
+                {% for item in cart_products %}
+                    <div class="product-card">
+                        <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">
+                        <div class="product-details">
+                            <h3 class="font-display">{{ item.product.name }}</h3>
+                            <p>Price: ${{ "%.2f" | format(item.product.price) }}</p>
+                            <p>Quantity: {{ item.quantity }}</p>
+                            <button class="remove-from-cart-btn" data-id="{{ item.product.id }}">Remove</button>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            <div style="text-align: center; margin-top: 2rem;">
+                <h3>Total: $<span>{{ "%.2f" | format(total_charges) }}</span></h3>
+                <form id="checkout-form" style="max-width: 500px; margin: 2rem auto;" action="{{ url_for('checkout') }}" method="post">
+                    <input type="text" name="full_name" placeholder="Full Name" required>
+                    <input type="email" name="email" placeholder="Email" required>
+                    <input type="text" name="address" placeholder="Address" required>
+                    <input type="text" name="phone_number" placeholder="Phone Number" required>
+                    <button type="submit">Place Order</button>
+                </form>
+            </div>
+        </div>
+    </section>
+{% endblock %}
+{% block scripts %}
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.remove-from-cart-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    const id = button.dataset.id;
+                    fetch(`/remove_from_cart/${id}`, { method: 'POST' })
+                        .then(response => response.json())
+                        .then(data => {
+                            alert(data.message);
+                            location.reload();  // Refresh to update cart display
+                        })
+                        .catch(error => console.error('Error:', error));
+                });
+            });
+        });
+    </script>
+{% endblock %}

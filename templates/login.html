@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Luxora - Admin Login{% endblock %}
+{% block content %}
+    <section id="login" style="padding: 4rem 0; background-color: var(--gray-100);">
+        <div class="container">
+            <h2 class="font-display" style="text-align: center; margin-bottom: 2rem;">Admin Login</h2>
+            <form method="POST" style="max-width: 400px; margin: 0 auto;">
+                <input type="password" name="password" placeholder="Password" required>
+                <button type="submit">Login</button>
+                {% if error %}
+                    <p style="color: var(--red-500); text-align: center; margin-top: 1rem;">{{ error }}</p>
+                {% endif %}
+            </form>
+        </div>
+    </section>
+{% endblock %}

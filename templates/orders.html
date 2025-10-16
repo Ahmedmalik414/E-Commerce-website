@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}My Orders - Luxora{% endblock %}
+{% block content %}
+<style>
+    .orders-section {
+        padding: 2rem 0;
+        background-color: #f9f9f9;
+    }
+    .order-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+    .order-card {
+        background-color: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        padding: 1.5rem 2rem;
+        transition: transform 0.2s;
+    }
+    .order-card:hover {
+        transform: scale(1.01);
+    }
+    .order-details h3 {
+        margin-bottom: 0.5rem;
+        color: #2c3e50;
+    }
+    .order-details p {
+        margin: 0.2rem 0;
+        font-size: 0.95rem;
+    }
+    .order-items {
+        margin-top: 1rem;
+        list-style: none;
+        padding-left: 0;
+    }
+    .order-items li {
+        padding: 0.5rem;
+        background-color: #f4f4f4;
+        border-radius: 8px;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+    .order-total {
+        font-weight: bold;
+        font-size: 1.1rem;
+        margin-top: 1rem;
+        color: #27ae60;
+    }
+    .delete-btn {
+        background-color: #e63946;
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        margin-top: 1rem;
+        transition: background-color 0.3s;
+    }
+    .delete-btn:hover {
+        background-color: #c81c2a;
+    }
+</style>
+
+<div class="orders-section navbar-spacer">
+    <div class="container">
+        <h2 class="font-display">🛒 My Orders</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <p class="{{ category }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% if order_data %}
+            <div class="order-grid">
+                {% for data in order_data %}
+                    <div class="order-card">
+                        <div class="order-details">
+                            <h3>Order #{{ data.order.id }}</h3>
+                            <p><strong>Buyer:</strong> {{ data.order.full_name }}</p>
+                            <p><strong>Email:</strong> {{ data.order.email }}</p>
+                            <p><strong>Address:</strong> {{ data.order.address }}</p>
+                            <p><strong>Phone Number:</strong> {{ data.order.phone_number }}</p>
+                            <p><strong>Order Date:</strong> {{ data.order.date_added.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+
+                            <div class="order-total">
+                                Total Charges: ${{ "%.2f"|format(data.order.total_charges) }}
+                            </div>
+
+                            <h4 class="font-display mt-3">Ordered Items:</h4>
+                            <ul class="order-items">
+                                {% for item in data["items"] %}
+                                    <li>
+                                        <strong>{{ item.product_name }}</strong> (ID: {{ item.product_id }})<br>
+                                        ${{ "%.2f"|format(item.price) }} × {{ item.quantity }} =
+                                        ${{ "%.2f"|format(item.price * item.quantity) }}
+                                    </li>
+                                {% endfor %}
+                            </ul>
+
+                            <!-- Always show delete button -->
+                            <form action="{{ url_for('delete_order', order_id=data.order.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this order?');">
+                                <button type="submit" class="delete-btn">Mark Order as Completed</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>No orders yet. Start shopping at our <a href="{{ url_for('index') }}">collection</a>!</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const deleteButtons = document.querySelectorAll('.delete-btn');
+        deleteButtons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                if (!confirm('Are you sure you want to Mark this order as COMPLTED \nWarning! it will be deleted?')) {
+                    e.preventDefault();
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

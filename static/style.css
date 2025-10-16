@@ -1,0 +1,1187 @@
+/* General Styles */
+:root {
+    --gold: #d8b43d;
+    --lightgold: #e6c87f;
+    --black: #000;
+    --white: #fff;
+    --gray-900: #111827;
+    --gray-800: #1f2937;
+    --gray-700: #374151;
+    --gray-600: #4b5563;
+    --gray-500: #6b7280;
+    --gray-400: #9ca3af;
+    --gray-300: #d1d5db;
+    --gray-100: #f3f4f6;
+    --red-500: #ef4444;
+    --red-600: #dc2626;
+}
+
+body {
+    background-color: var(--white);
+    color: var(--black);
+    font-family: Roboto, sans-serif;
+    transition: background-color 0.5s, color 0.5s;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    margin: 0;
+}
+
+body.dark {
+    background-color: var(--gray-900);
+    color: var(--white);
+}
+
+/* Main content wrapper to push footer down */
+main {
+    flex: 1 0 auto;
+}
+
+/* Navbar */
+#navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 50;
+    backdrop-filter: blur(10px);
+    transition: background-color 0.3s;
+    background-color: var(--black) !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+#navbar .container {
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+#navbar .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.875rem;
+    font-weight: bold;
+    color: var(--gold);
+}
+
+#navbar nav {
+    display: none;
+}
+
+#navbar nav.desktop {
+    display: flex;
+    gap: 2rem;
+}
+
+#navbar nav a {
+    color: var(--white);
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+#navbar nav a:hover {
+    color: var(--gold);
+}
+
+#navbar .cta {
+    display: none;
+    align-items: center;
+    gap: 1rem;
+}
+
+#navbar .cta.desktop {
+    display: flex;
+}
+
+#navbar .cta a,
+#navbar .cta button {
+    padding: 0.5rem 1rem;
+    border-radius: 0.25rem;
+    transition: background-color 0.3s, color 0.3s;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+#navbar .cta #cart {
+    background-color: var(--gold);
+    color: var(--black);
+}
+
+#navbar .cta #cart:hover {
+    background-color: var(--lightgold);
+}
+
+#navbar .cta #chatbotToggle {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    background-color: var(--gold);
+    color: var(--black);
+}
+
+#navbar .cta #chatbotToggle:hover {
+    background-color: var(--lightgold);
+}
+
+#navbar .cta #modeToggle {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+}
+
+#navbar .cta #modeToggle:hover {
+    background-color: var(--gold);
+    color: var(--black);
+}
+
+
+/* Hero Section */
+
+
+.hero-tagline { font-size: 1.3rem; margin: 1rem 0; }
+.cta-button {
+    background-color: var(--gold);
+    color: var(--black);
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.25rem;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background-color 0.3s;
+}
+.cta-button:hover { background-color: var(--gold-dark); }
+.secondary-cta {
+    color: var(--gold);
+    text-decoration: underline;
+    font-weight: 500;
+}
+.section-intro {
+    font-size: 1.2rem;
+    color: var(--gray-600);
+    text-align: center;
+    margin-bottom: 2rem;
+}
+.category-grid, .promise-grid, .feature-grid, .testimonial-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+}
+.category-card, .promise-card, .feature-card, .testimonial-card {
+    background: var(--white);
+    padding: 1.5rem;
+    border-radius: 0.5rem;
+    text-align: center;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+.category-card img { width: 100%; height: 200px; object-fit: cover; border-radius: 0.25rem; }
+.category-cta {
+    color: var(--gold);
+    text-decoration: none;
+    font-weight: 500;
+    display: inline-block;
+    margin-top: 1rem;
+}
+.promise-card i { font-size: 2rem; color: var(--gold); margin-bottom: 1rem; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#hero {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image: linear-gradient(to right, var(--black), var(--gray-900), var(--gold), var(--black));
+    background-size: 200% 200%;
+    animation: gradient-x 10s infinite alternate;
+}
+
+@keyframes gradient-x {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 100% 50%; }
+}
+
+#hero .hero-content {
+    text-align: center;
+    padding: 0 1rem;
+}
+
+#hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: bold;
+    color: var(--white);
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.05em;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+@media (min-width: 768px) {
+    #hero h1 { font-size: 4.5rem; }
+}
+
+#hero p {
+    font-size: 1.25rem;
+    color: var(--white);
+    margin-bottom: 2rem;
+}
+
+@media (min-width: 768px) {
+    #hero p { font-size: 1.5rem; }
+}
+
+#hero a {
+    display: inline-block;
+    padding: 0.75rem 2.5rem;
+    background-color: var(--gold);
+    color: var(--black);
+    font-weight: bold;
+    border-radius: 9999px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: background-color 0.3s;
+    text-decoration: none;
+}
+
+#hero a:hover {
+    background-color: var(--lightgold);
+}
+
+/* Products Section (Homepage) */
+#products {
+    padding: 4rem 0;
+    background-color: var(--gray-100);
+}
+
+body.dark #products {
+    background-color: var(--gray-800);
+}
+
+#products .container {
+    max-width: 80%;
+    margin: 0 auto;
+    padding: 0 1rem;
+    text-align: center;
+}
+
+#products h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.25rem;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 3rem;
+    color: var(--black);
+}
+
+body.dark #products h2 {
+    color: var(--white);
+}
+
+@media (min-width: 768px) {
+    #products h2 { font-size: 2.5rem; }
+}
+
+#products .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    justify-content: center;
+    padding: 0 1rem;
+}
+
+#products .product-card {
+    background-color: var(--black);
+    color: var(--white);
+    border-radius: 0.75rem;
+    box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.25);
+    transform: scale(1);
+    transition: transform 0.3s;
+    overflow: hidden;
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto;
+}
+
+body.dark #products .product-card {
+    background-color: var(--gray-900);
+}
+
+#products .product-card:hover {
+    transform: scale(1.05);
+}
+
+#products .product-card img {
+    width: 301px;
+    height: 276px;
+    object-fit: cover;
+    display: block;
+    margin: 0 auto;
+    transition: transform 0.3s;
+}
+
+#products .product-card img:hover {
+    transform: scale(1.1);
+}
+
+#products .product-card .product-details {
+    padding: 1rem;
+    text-align: center;
+}
+
+#products .product-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+#products .product-card p {
+    color: var(--gray-300);
+    margin-bottom: 0.5rem;
+}
+
+#products .product-card .price {
+    color: var(--gold);
+    font-weight: bold;
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+}
+
+#products .product-card button,
+#products .product-card a button {
+    width: 100%;
+    background-color: var(--gold);
+    color: var(--black);
+    padding: 0.75rem 1rem;
+    border-radius: 0.25rem;
+    transition: background-color 0.3s;
+    cursor: pointer;
+    border: none;
+}
+
+#products .product-card a {
+    text-decoration: none;
+}
+
+#products .product-card button:hover,
+#products .product-card a button:hover {
+    background-color: var(--lightgold);
+}
+
+#products .product-card .date-added {
+    font-size: 0.75rem;
+    color: var(--gray-400);
+    margin-top: 0.5rem;
+}
+
+/* Product Details Page */
+#product-details .product-card {
+    max-width: 600px;
+    margin: 0 auto;
+    background-color: var(--black);
+    color: var(--white);
+    border-radius: 0.75rem;
+    box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    padding: 1.5rem;
+    transform: scale(1);
+    transition: transform 0.3s;
+}
+
+body.dark #product-details .product-card {
+    background-color: var(--gray-900);
+}
+
+#product-details .product-card:hover {
+    transform: scale(1.02);
+}
+
+#product-details .product-card img {
+    width: 100%;
+    max-width: 400px;
+    height: 300px;
+    object-fit: cover;
+    display: block;
+    margin: 0 auto;
+    border-radius: 0.5rem;
+    transition: transform 0.3s;
+}
+
+#product-details .product-card img:hover {
+    transform: scale(1.05);
+}
+
+#product-details .product-card .product-details {
+    padding: 1.5rem 0;
+    text-align: center;
+}
+
+#product-details .product-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 1rem;
+    color: var(--gold);
+}
+
+#product-details .product-card p {
+    color: var(--gray-300);
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+    line-height: 1.6;
+}
+
+#product-details .product-card .price {
+    color: var(--gold);
+    font-weight: bold;
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+#product-details .product-card button {
+    width: 100%;
+    max-width: 300px;
+    background-color: var(--gold);
+    color: var(--black);
+    padding: 0.75rem 1rem;
+    border-radius: 0.25rem;
+    transition: background-color 0.3s;
+    cursor: pointer;
+    border: none;
+    font-weight: bold;
+    font-size: 1.1rem;
+    display: block;
+    margin: 0 auto 1rem;
+}
+
+#product-details .product-card button:hover {
+    background-color: var(--lightgold);
+}
+
+#product-details .product-card .date-added {
+    font-size: 0.9rem;
+    color: var(--gray-400);
+    margin-top: 0.5rem;
+}
+
+/* Cart Section */
+#cart {
+    padding: 4rem 0;
+    background-color: var(--gray-100);
+}
+
+body.dark #cart {
+    background-color: var(--gray-800);
+}
+
+#cart .container {
+    max-width: 80%;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+#cart h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 2.5rem;
+    color: var(--black);
+}
+
+body.dark #cart h2 {
+    color: var(--white);
+}
+
+#cart .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+    justify-content: center;
+    padding: 0 1rem;
+}
+
+#cart .product-card {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    background-color: var(--black);
+    color: var(--white);
+    border-radius: 0.75rem;
+    box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+body.dark #cart .product-card {
+    background-color: var(--gray-900);
+}
+
+#cart .product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.3);
+}
+
+#cart .product-card img {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 0.5rem;
+    margin: 1rem;
+    transition: transform 0.3s ease;
+}
+
+#cart .product-card img:hover {
+    transform: scale(1.05);
+}
+
+#cart .product-card .product-details {
+    flex: 1;
+    padding: 1rem 1rem 1rem 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+#cart .product-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+}
+
+#cart .product-card p {
+    color: var(--gray-300);
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+#cart .product-card .remove-from-cart-btn {
+    width: fit-content;
+    padding: 0.5rem 1rem;
+    background-color: var(--red-500);
+    color: var(--white);
+    border: none;
+    border-radius: 0.25rem;
+    cursor: pointer;
+    font-size: 0.875rem;
+    transition: background-color 0.3s ease;
+    margin-top: 0.5rem;
+    align-self: flex-start;
+}
+
+#cart .product-card .remove-from-cart-btn:hover {
+    background-color: var(--red-600);
+}
+
+#cart .total {
+    text-align: center;
+    margin-top: 2.5rem;
+}
+
+#cart .total h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.75rem;
+    color: var(--black);
+    margin-bottom: 1.5rem;
+}
+
+body.dark #cart .total h3 {
+    color: var(--white);
+}
+
+#cart #checkout-form {
+    max-width: 500px;
+    margin: 2rem auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+#cart #checkout-form input {
+    padding: 0.75rem;
+    border: 1px solid var(--gray-300);
+    border-radius: 0.25rem;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+}
+
+body.dark #cart #checkout-form input {
+    border-color: var(--gray-600);
+    background-color: var(--gray-800);
+    color: var(--white);
+}
+
+#cart #checkout-form input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 0.2rem rgba(var(--gold-rgb), 0.25);
+}
+
+#cart #checkout-form button[type="submit"] {
+    padding: 0.75rem;
+    background-color: var(--gold);
+    color: var(--black);
+    border: none;
+    border-radius: 0.25rem;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+#cart #checkout-form button[type="submit"]:hover {
+    background-color: var(--lightgold);
+}
+
+/* Admin Page */
+#admin {
+    padding: 4rem 0;
+    background-color: var(--gray-100);
+}
+
+body.dark #admin {
+    background-color: var(--gray-800);
+}
+
+#admin .container {
+    max-width: 80%;
+    margin: 0 auto;
+    padding: 0 1rem;
+    text-align: center;
+}
+
+#admin .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    justify-content: center;
+    padding: 0 1rem;
+}
+
+#admin .product-card {
+    background-color: var(--black);
+    color: var(--white);
+    border-radius: 0.75rem;
+    box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.25);
+    transform: scale(1);
+    transition: transform 0.3s;
+    overflow: hidden;
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto;
+}
+
+body.dark #admin .product-card {
+    background-color: var(--gray-900);
+}
+
+#admin .product-card:hover {
+    transform: scale(1.05);
+}
+
+#admin .product-card img {
+    width: 301px;
+    height: 276px;
+    object-fit: cover;
+    display: block;
+    margin: 0 auto;
+    transition: transform 0.3s;
+}
+
+#admin .product-card img:hover {
+    transform: scale(1.1);
+}
+
+#admin .product-card .product-details {
+    padding: 1rem;
+    text-align: center;
+}
+
+#admin .product-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+#admin .product-card p {
+    color: var(--gray-300);
+    margin-bottom: 0.5rem;
+}
+
+#admin .product-card .price {
+    color: var(--gold);
+    font-weight: bold;
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+}
+
+#admin .product-card button {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border-radius: 0.25rem;
+    transition: background-color 0.3s;
+    cursor: pointer;
+    border: none;
+}
+
+#admin .product-card .date-added {
+    font-size: 0.75rem;
+    color: var(--gray-400);
+    margin-top: 0.5rem;
+}
+
+/* Orders Page */
+#orders {
+    padding: 4rem 0;
+    background-color: var(--gray-100);
+}
+
+body.dark #orders {
+    background-color: var(--gray-800);
+}
+
+#orders .container {
+    max-width: 80%;
+    margin: 0 auto;
+    padding: 0 1rem;
+    text-align: center;
+}
+
+#orders .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    justify-content: center;
+    padding: 0 1rem;
+}
+
+#orders .product-card {
+    background-color: var(--black);
+    color: var(--white);
+    border-radius: 0.75rem;
+    box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto;
+}
+
+body.dark #orders .product-card {
+    background-color: var(--gray-900);
+}
+
+#orders .product-card img {
+    width: 200px;
+    height: 150px;
+    object-fit: cover;
+    display: block;
+    margin: 0 auto;
+}
+
+/* Features Section */
+#features {
+    padding: 4rem 0;
+    background-color: var(--gray-900);
+}
+
+body.dark #features {
+    background-color: var(--black);
+}
+
+#features .container {
+    max-width: 80%;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+#features h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.25rem;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 3rem;
+    color: var(--white);
+}
+
+@media (min-width: 768px) {
+    #features h2 { font-size: 2.5rem; }
+}
+
+#features .feature-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+}
+
+@media (min-width: 768px) {
+    #features .feature-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+#features .feature-card {
+    padding: 1.5rem;
+    background-color: var(--black);
+    border-radius: 0.75rem;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.25);
+    transition: transform 0.3s;
+    border: 1px solid var(--gold);
+}
+
+body.dark #features .feature-card {
+    background-color: var(--gray-800);
+}
+
+#features .feature-card:hover {
+    transform: scale(1.05);
+}
+
+#features .feature-card .feature-icon {
+    color: var(--gold);
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+#features .feature-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+    color: var(--white);
+    text-align: center;
+}
+
+#features .feature-card p {
+    color: var(--gray-300);
+    text-align: center;
+}
+
+/* Chatbot Modal */
+#chatbotModal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 50;
+}
+
+#chatbotModal.open {
+    display: flex;
+}
+
+#chatbotModal .modal-content,
+#chatbot .modal-content {
+    background-color: var(--white);
+    width: 80%;
+    max-width: 30rem;
+    border-radius: 0.5rem;
+    box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.25);
+    padding: 1.5rem;
+    position: relative;
+}
+
+body.dark #chatbotModal .modal-content,
+body.dark #chatbot .modal-content {
+    background-color: var(--gray-800);
+}
+
+#chatbotModal .close-btn,
+#chatbot .close-btn {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 60;
+    width: 2rem;
+    height: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--red-500);
+    color: var(--white);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    outline: none;
+    border: none;
+}
+
+#chatbotModal .close-btn:hover,
+#chatbot .close-btn:hover {
+    background-color: var(--red-600);
+}
+
+#chatbotModal h3,
+#chatbot h3 {
+    font-size: 1.5rem;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 1rem;
+    color: var(--black);
+}
+
+body.dark #chatbotModal h3,
+body.dark #chatbot h3 {
+    color: var(--white);
+}
+
+#chatbotModal #chatContent,
+#chatbot #chatContent {
+    height: 16rem;
+    overflow-y: auto;
+    padding: 1rem;
+    border: 1px solid var(--gray-300);
+    border-radius: 0.25rem;
+    margin-bottom: 1rem;
+    background-color: var(--white);
+    color: var(--gray-700);
+}
+
+body.dark #chatbotModal #chatContent,
+body.dark #chatbot #chatContent {
+    border-color: var(--gray-600);
+    background-color: var(--gray-900);
+    color: var(--gray-300);
+}
+
+#chatbotModal #chatInputField,
+#chatbot #chatInputField {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid var(--gray-300);
+    border-radius: 0.25rem;
+    outline: none;
+    transition: border-color 0.3s;
+    background-color: var(--white);
+    color: var(--black);
+}
+
+body.dark #chatbotModal #chatInputField,
+body.dark #chatbot #chatInputField {
+    border-color: var(--gray-600);
+    background-color: var(--gray-800);
+    color: var(--white);
+}
+
+#chatbotModal #chatInputField:focus,
+#chatbot #chatInputField:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 0.2rem rgba(var(--gold-rgb), 0.25);
+}
+
+#chatbotModal #chatContent p.user-message,
+#chatbot #chatContent p.user-message {
+    text-align: right;
+    color: var(--gold);
+    font-weight: bold;
+    margin-top: 0.5rem;
+}
+
+#chatbotModal #chatContent p.bot-message,
+#chatbot #chatContent p.bot-message {
+    text-align: left;
+    color: var(--gray-700);
+    margin-top: 0.5rem;
+}
+
+body.dark #chatbotModal #chatContent p.bot-message,
+body.dark #chatbot #chatContent p.bot-message {
+    color: var(--gray-300);
+}
+
+/* Testimonials Section */
+#testimonials {
+    padding: 4rem 0;
+    background-color: var(--black);
+}
+
+body.dark #testimonials {
+    background-color: var(--gray-900);
+}
+
+#testimonials .container {
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+#testimonials h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.25rem;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 3rem;
+    color: var(--white);
+}
+
+@media (min-width: 768px) {
+    #testimonials h2 { font-size: 2.5rem; }
+}
+
+#testimonials .testimonial-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+}
+
+@media (min-width: 768px) {
+    #testimonials .testimonial-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+#testimonials .testimonial-card {
+    background-color: var(--gray-900);
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.25);
+    transition: transform 0.3s;
+    border: 1px solid var(--gold);
+    text-align: center;
+}
+
+body.dark #testimonials .testimonial-card {
+    background-color: var(--gray-800);
+}
+
+#testimonials .testimonial-card:hover {
+    transform: scale(1.05);
+}
+
+#testimonials .testimonial-card img {
+    width: 5rem;
+    height: 5rem;
+    border-radius: 50%;
+    margin: 0 auto 1rem;
+    border: 2px solid var(--gold);
+    object-fit: cover;
+}
+
+#testimonials .testimonial-card h3 {
+    font-weight: bold;
+    font-size: 1.25rem;
+    color: var(--white);
+    margin-bottom: 0.5rem;
+}
+
+#testimonials .testimonial-card p {
+    font-style: italic;
+    color: var(--gray-300);
+}
+
+/* Footer */
+footer {
+    background-color: var(--black);
+    padding: 1.5rem 0;
+    flex-shrink: 0;
+}
+
+body.dark footer {
+    background-color: var(--gray-900);
+}
+
+footer .container {
+    max-width: 80%;
+    margin: 0 auto;
+    padding: 0 1rem;
+    text-align: center;
+}
+
+footer .social-links {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+footer .social-links a {
+    color: var(--gold);
+    transition: color 0.3s;
+    font-size: 1.25rem;
+}
+
+footer .social-links a:hover {
+    color: var(--lightgold);
+}
+
+footer p {
+    font-size: 0.875rem;
+    color: var(--gray-500);
+}
+
+body.dark footer p {
+    color: var(--gray-400);
+}
+
+/* Spacer for fixed navbar */
+.navbar-spacer {
+    padding-top: 5rem;
+}
+
+/* Ensure mode toggle and chatbot buttons have proper inherited colors */
+#modeToggle i,
+#modeToggleMobile i {
+    color: inherit;
+}
+
+/* Form Styles (for Cart, Admin, Login) */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+form input {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid var(--gray-300);
+    border-radius: 0.25rem;
+    outline: none;
+    transition: border-color 0.3s;
+    background-color: var(--white);
+    color: var(--black);
+}
+
+body.dark form input {
+    border-color: var(--gray-600);
+    background-color: var(--gray-800);
+    color: var(--white);
+}
+
+form input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 0.2rem rgba(var(--gold-rgb), 0.25);
+}
+
+form button[type="submit"] {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background-color: var(--gold);
+    color: var(--black);
+    border: none;
+    border-radius: 0.25rem;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+form button[type="submit"]:hover {
+    background-color: var(--lightgold);
+}
