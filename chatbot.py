@@ -311,6 +311,7 @@ def results_to_natural_language(user_prompt, results, columns, stream=False, his
             return message
 
         # Format results in a cleaner way - exclude image_url to prevent LLM from mentioning it
+        # But keep 'id' so LLM can create product links
         formatted_results = []
         for row in results[:10]:
             row_dict = dict(zip(columns, row))
@@ -341,7 +342,9 @@ def results_to_natural_language(user_prompt, results, columns, stream=False, his
                     "3. NEVER mention 'static/uploads', image URLs, file paths, or image references\n"
                     "4. If you see 'image_url' in the data, COMPLETELY IGNORE IT - do not mention it\n"
                     "5. Focus ONLY on: product name, description, and price\n"
-                    "6. ALWAYS include spaces between ALL words - never concatenate words together\n\n"
+                    "6. ALWAYS include spaces between ALL words - never concatenate words together\n"
+                    "7. For product names, format them as clickable links: <a href='/product/{id}' class='product-link'>{name}</a>\n"
+                    "8. ALWAYS include product links in HTML format for each product mentioned\n\n"
                     "RESPONSE STYLE:\n"
                     "- For single product: Be enthusiastic! Mention the name, highlight 1-2 key features naturally, and state the price. 2-3 sentences max.\n"
                     "- For multiple products: Start with a friendly intro, then list them conversationally. Use numbered list with proper spacing.\n"
@@ -400,10 +403,14 @@ def results_to_natural_language(user_prompt, results, columns, stream=False, his
                     fallback = f"I found {len(results)} product(s) matching your search:\n\n"
                     for i, row in enumerate(results[:5], 1):
                         row_dict = dict(zip(columns, row))
+                        product_id = row_dict.get('id', None)
                         name = row_dict.get('name', 'Unknown Product')
                         price = row_dict.get('price', 0)
                         desc = row_dict.get('description', '')[:80] + '...' if len(row_dict.get('description', '')) > 80 else row_dict.get('description', 'No description available')
-                        fallback += f"{i}. {name} - {desc}\n   Price: ${price:.2f}\n\n"
+                        if product_id:
+                            fallback += f"{i}. <a href='/product/{product_id}' class='product-link'>{name}</a> - {desc}\n   Price: ${price:.2f}\n\n"
+                        else:
+                            fallback += f"{i}. {name} - {desc}\n   Price: ${price:.2f}\n\n"
                     return fallback
                 raise ValueError("Empty response from API")
             
@@ -413,10 +420,14 @@ def results_to_natural_language(user_prompt, results, columns, stream=False, his
                     fallback = f"I found {len(results)} product(s) matching your search:\n\n"
                     for i, row in enumerate(results[:5], 1):
                         row_dict = dict(zip(columns, row))
+                        product_id = row_dict.get('id', None)
                         name = row_dict.get('name', 'Unknown Product')
                         price = row_dict.get('price', 0)
                         desc = row_dict.get('description', '')[:80] + '...' if len(row_dict.get('description', '')) > 80 else row_dict.get('description', 'No description available')
-                        fallback += f"{i}. {name} - {desc}\n   Price: ${price:.2f}\n\n"
+                        if product_id:
+                            fallback += f"{i}. <a href='/product/{product_id}' class='product-link'>{name}</a> - {desc}\n   Price: ${price:.2f}\n\n"
+                        else:
+                            fallback += f"{i}. {name} - {desc}\n   Price: ${price:.2f}\n\n"
                     return fallback
                 raise ValueError("Invalid response structure from API")
             
@@ -426,10 +437,14 @@ def results_to_natural_language(user_prompt, results, columns, stream=False, his
                     fallback = f"I found {len(results)} product(s) matching your search:\n\n"
                     for i, row in enumerate(results[:5], 1):
                         row_dict = dict(zip(columns, row))
+                        product_id = row_dict.get('id', None)
                         name = row_dict.get('name', 'Unknown Product')
                         price = row_dict.get('price', 0)
                         desc = row_dict.get('description', '')[:80] + '...' if len(row_dict.get('description', '')) > 80 else row_dict.get('description', 'No description available')
-                        fallback += f"{i}. {name} - {desc}\n   Price: ${price:.2f}\n\n"
+                        if product_id:
+                            fallback += f"{i}. <a href='/product/{product_id}' class='product-link'>{name}</a> - {desc}\n   Price: ${price:.2f}\n\n"
+                        else:
+                            fallback += f"{i}. {name} - {desc}\n   Price: ${price:.2f}\n\n"
                     return fallback
                 raise ValueError("Invalid response structure from API")
             
@@ -444,10 +459,14 @@ def results_to_natural_language(user_prompt, results, columns, stream=False, his
                     fallback = f"I found {len(results)} product(s) matching your search:\n\n"
                     for i, row in enumerate(results[:5], 1):
                         row_dict = dict(zip(columns, row))
+                        product_id = row_dict.get('id', None)
                         name = row_dict.get('name', 'Unknown Product')
                         price = row_dict.get('price', 0)
                         desc = row_dict.get('description', '')[:80] + '...' if len(row_dict.get('description', '')) > 80 else row_dict.get('description', 'No description available')
-                        fallback += f"{i}. {name} - {desc}\n   Price: ${price:.2f}\n\n"
+                        if product_id:
+                            fallback += f"{i}. <a href='/product/{product_id}' class='product-link'>{name}</a> - {desc}\n   Price: ${price:.2f}\n\n"
+                        else:
+                            fallback += f"{i}. {name} - {desc}\n   Price: ${price:.2f}\n\n"
                     return fallback
                 raise ValueError("Empty content in API response")
             
@@ -605,12 +624,13 @@ def chatting(user_prompt: str, history=None):
         # When stream=False, results_to_natural_language should return a string
         # But since the function contains yield, we need to handle it properly
         
-        # Helper function to create fallback answer
+        # Helper function to create fallback answer with product links
         def create_fallback_answer():
             if results:
                 answer = f"I found {len(results)} product(s) matching your search:\n\n"
                 for i, row in enumerate(results[:5], 1):
                     row_dict = dict(zip(columns, row))
+                    product_id = row_dict.get('id', None)
                     name = row_dict.get('name', 'Unknown Product')
                     price = row_dict.get('price', 0)
                     desc = row_dict.get('description', '')
@@ -618,7 +638,12 @@ def chatting(user_prompt: str, history=None):
                         desc = desc[:80] + '...'
                     elif not desc:
                         desc = 'No description available'
-                    answer += f"{i}. {name} - {desc}\n   Price: ${price:.2f}\n\n"
+                    
+                    # Include product link if ID is available
+                    if product_id:
+                        answer += f"{i}. <a href='/product/{product_id}' class='product-link'>{name}</a> - {desc}\n   Price: ${price:.2f}\n\n"
+                    else:
+                        answer += f"{i}. {name} - {desc}\n   Price: ${price:.2f}\n\n"
                 return answer
             return "I couldn't find any products matching your search. Please try different keywords."
         

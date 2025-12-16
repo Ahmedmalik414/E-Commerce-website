@@ -170,6 +170,9 @@ def index():
 @app.route('/product/<int:id>')
 def product(id):
     product = Product.query.get_or_404(id)
+    # Ensure image_url has leading slash if it's a local path
+    if product.image_url and not product.image_url.startswith('http') and not product.image_url.startswith('/'):
+        product.image_url = '/' + product.image_url
     return render_template('product.html', product=product)
 
 @app.route('/cart')

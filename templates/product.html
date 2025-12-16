@@ -4,9 +4,10 @@
     <section id="product-details" style="padding: 4rem 0; background-color: var(--gray-100);">
         <div class="container">
             <div class="product-card" style="max-width: 600px; margin: 0 auto;">
-                <img src="{{ product.image_url }}" 
+                <img src="{% if product.image_url.startswith('http') %}{{ product.image_url }}{% elif product.image_url.startswith('/') %}{{ product.image_url }}{% else %}/{{ product.image_url }}{% endif %}" 
                      alt="{{ product.name }}"
-                     onerror="if(this.src.indexOf('placeholder.com') === -1 && this.src.indexOf('default.jpg') === -1) { this.src='https://via.placeholder.com/300?text=No+Image'; } else { this.onerror=null; }">
+                     onerror="if(this.src.indexOf('placeholder.com') === -1 && this.src.indexOf('default.jpg') === -1) { this.src='https://via.placeholder.com/300?text=No+Image'; } else { this.onerror=null; }"
+                     style="max-width: 100%; height: auto;">
                 <div class="product-details">
                     <h3 class="font-display">{{ product.name }}</h3>
                     <p>{{ product.description }}</p>

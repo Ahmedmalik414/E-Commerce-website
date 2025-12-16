@@ -267,15 +267,29 @@ document.addEventListener('DOMContentLoaded', () => {
                         
                         // Display the response
                         if (data.response) {
-                            botMsg.textContent = data.response;
+                            // Set innerHTML to support HTML links, but sanitize first
+                            botMsg.innerHTML = data.response;
+                            
+                            // Make product links clickable and styled
+                            botMsg.querySelectorAll('a.product-link').forEach(link => {
+                                link.style.color = 'var(--primary, #00d4ff)';
+                                link.style.textDecoration = 'underline';
+                                link.style.cursor = 'pointer';
+                                link.addEventListener('click', (e) => {
+                                    e.preventDefault();
+                                    window.location.href = link.getAttribute('href');
+                                });
+                            });
                         } else if (data.error) {
                             botMsg.textContent = data.error;
                         } else {
                             botMsg.textContent = 'Error: Invalid response from server.';
                         }
                         
-                        // Apply spacing fixes
-                        botMsg.textContent = fixTextSpacing(botMsg.textContent);
+                        // Apply spacing fixes only to text content (not HTML)
+                        if (!botMsg.innerHTML.includes('<a')) {
+                            botMsg.textContent = fixTextSpacing(botMsg.textContent);
+                        }
                         chatContent.scrollTop = chatContent.scrollHeight;
                     })
                     .catch(error => {

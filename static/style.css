@@ -485,9 +485,10 @@ body.dark #product-details .product-card {
 }
 
 #product-details .product-card img {
-    width: 100%;
-    max-width: 400px;
-    height: 300px;
+    width: 70%;
+    max-width: 280px;
+    height: auto;
+    min-height: 210px;
     object-fit: cover;
     display: block;
     margin: 0 auto;
@@ -1108,6 +1109,32 @@ body.dark #chatbot #chatInputField {
 body.dark #chatbotModal #chatContent p.bot-message,
 body.dark #chatbot #chatContent p.bot-message {
     color: var(--gray-300);
+}
+
+/* Product links in chatbot */
+#chatbotModal #chatContent p.bot-message a.product-link,
+#chatbot #chatContent p.bot-message a.product-link {
+    color: var(--primary, #00d4ff);
+    text-decoration: underline;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+#chatbotModal #chatContent p.bot-message a.product-link:hover,
+#chatbot #chatContent p.bot-message a.product-link:hover {
+    color: var(--primary-dark, #00b8e6);
+    text-decoration: none;
+}
+
+body.dark #chatbotModal #chatContent p.bot-message a.product-link,
+body.dark #chatbot #chatContent p.bot-message a.product-link {
+    color: var(--primary-light, #33ddff);
+}
+
+body.dark #chatbotModal #chatContent p.bot-message a.product-link:hover,
+body.dark #chatbot #chatContent p.bot-message a.product-link:hover {
+    color: var(--primary, #00d4ff);
 }
 
 /* Voice Chat Modal */
