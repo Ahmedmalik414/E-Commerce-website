@@ -3,16 +3,44 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <meta name="description" content="Elegance - Premium fashion accessories and apparel. Discover luxury watches, jewelry, clothing, and shoes.">
+    <meta name="theme-color" content="#00d4ff">
+    
+    <!-- Preconnect for performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    
+    <!-- Stylesheets - Production Order -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/design-system.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <title>{% block title %}Luxora{% endblock %}</title>
+    
+    <title>{% block title %}Elegance - Premium Fashion & Accessories{% endblock %}</title>
 </head>
 <body>
-    <header id="navbar">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    
+    <header id="navbar" role="banner">
         <div class="container">
-            <a href="{{ url_for('index') }}" class="logo">Luxora</a>
-            <nav class="desktop">
+            <a href="{{ url_for('index') }}" class="logo" aria-label="Elegance Home">
+                <span class="font-display">Elegance</span>
+            </a>
+            
+            <!-- Mobile Menu Button -->
+            <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle mobile menu" aria-expanded="false">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <!-- Desktop Navigation -->
+            <nav class="desktop" role="navigation" aria-label="Main navigation">
                 <a href="{{ url_for('index') }}#hero">Home</a>
                 <a href="{{ url_for('index') }}#products">Products</a>
                 <a href="{{ url_for('cart') }}">Cart</a>
@@ -23,55 +51,152 @@
                     <a href="{{ url_for('orders') }}">Orders</a>
                     <a href="{{ url_for('logout') }}">Logout</a>
                 {% else %}
-                    <a href="{{ url_for('login') }}">Admin options</a>
+                    <a href="{{ url_for('login') }}">Admin Login</a>
                 {% endif %}
             </nav>
-            <div class="cta desktop">
-                <a href="{{ url_for('cart') }}" id="cart">Cart</a>
-                <button id="chatbotToggle">
+            
+            <!-- Desktop CTA Buttons -->
+            <div class="cta desktop" role="group" aria-label="Action buttons">
+                <a href="{{ url_for('cart') }}" id="cart" class="btn btn-primary btn-sm" aria-label="View cart">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Cart</span>
+                </a>
+                <button id="chatbotToggle" class="btn btn-secondary btn-sm" aria-label="Open chat assistant">
                     <i class="fas fa-comment-dots"></i>
-                    <span>Chat</span>
+                    <span class="sr-only">Chat</span>
                 </button>
-                <button id="modeToggle">
+                <button id="voiceChatToggle" class="btn btn-secondary btn-sm" aria-label="Open voice assistant">
+                    <i class="fas fa-microphone"></i>
+                    <span class="sr-only">Voice</span>
+                </button>
+                <button id="modeToggle" class="btn btn-ghost btn-sm" aria-label="Toggle dark mode">
                     <i class="fas fa-moon"></i>
-                    <span>Mode</span>
+                    <span> Dark</span>
                 </button>
             </div>
-            
         </div>
-    
     </header>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu" role="navigation" aria-label="Mobile navigation">
+        <div class="mobile-menu-header">
+            <span class="font-display" style="color: var(--gold); font-size: var(--text-2xl);">Elegance</span>
+            <button class="mobile-menu-close" id="mobileMenuClose" aria-label="Close mobile menu">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <nav>
+            <a href="{{ url_for('index') }}#hero">Home</a>
+            <a href="{{ url_for('index') }}#products">Products</a>
+            <a href="{{ url_for('cart') }}">Cart</a>
+            <a href="{{ url_for('seller') }}">Become Seller</a>
+            {% if session.get('loggedin') %}
+                <a href="{{ url_for('admin') }}">Admin Panel</a>
+                <a href="{{ url_for('orders') }}">Orders</a>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Admin Login</a>
+            {% endif %}
+        </nav>
+        <div class="cta">
+            <a href="{{ url_for('cart') }}" class="btn btn-primary" style="width: 100%;">Cart</a>
+            <button id="chatbotToggleMobile" class="btn btn-secondary" style="width: 100%;">
+                <i class="fas fa-comment-dots"></i>
+                <span>Chat</span>
+            </button>
+            <button id="voiceChatToggleMobile" class="btn btn-secondary" style="width: 100%;">
+                <i class="fas fa-microphone"></i>
+                <span>Voice</span>
+            </button>
+            <button id="modeToggleMobile" class="btn btn-ghost" style="width: 100%;">
+                <i class="fas fa-moon"></i>
+                <span>Dark Mode</span>
+            </button>
+        </div>
+    </div>
 
     <div class="navbar-spacer"></div>
 
-    <main>
+    <main id="main-content" role="main">
         {% block content %}
         {% endblock %}
     </main>
 
-    <footer>
+    <footer role="contentinfo">
         <div class="container">
-            <div class="social-links">
-                <a href="https://www.instagram.com/" ><i class="fab fa-instagram fa-lg"></i></a>
-                <a href="#"><i class="fab fa-twitter fa-lg"></i></a>
-                <a href="https://www.linkedin.com"><i class="fab fa-linkedin fa-lg"></i></a>
-                <a href="https://www.facebook.com/" target="blank"><i class="fab fa-facebook fa-lg"></i></a>
+            <div class="social-links" role="list">
+                <a href="https://www.instagram.com/" aria-label="Follow us on Instagram" role="listitem">
+                    <i class="fab fa-instagram fa-lg"></i>
+                </a>
+                <a href="#" aria-label="Follow us on Twitter" role="listitem">
+                    <i class="fab fa-twitter fa-lg"></i>
+                </a>
+                <a href="https://www.linkedin.com" aria-label="Connect on LinkedIn" role="listitem">
+                    <i class="fab fa-linkedin fa-lg"></i>
+                </a>
+                <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Like us on Facebook" role="listitem">
+                    <i class="fab fa-facebook fa-lg"></i>
+                </a>
             </div>
-            <p>© 2025 Luxora. All Rights Reserved.</p>
+            <p>© 2025 Elegance. All Rights Reserved.</p>
         </div>
     </footer>
 
     <div id="chatbotModal">
         <div class="modal-content">
             <button id="closeChatbotModal" class="close-btn"><i class="fas fa-times"></i></button>
-            <h3>Luxora Chat Assistant</h3>
+            <h3>Elegance Chat Assistant</h3>
             <div id="chatContent">
-                <p class="bot-message">Welcome to Luxora Concierge. Our dedicated team is here to assist with price checks and exclusive queries.</p>
+                <p class="bot-message">Welcome to Elegance Concierge. Our dedicated team is here to assist with price checks and exclusive queries.</p>
             </div>
             <input type="text" id="chatInputField" placeholder="Type your message...">
         </div>
     </div>
 
+    <div id="voiceChatModal">
+        <div class="modal-content voice-modal">
+            <button id="closeVoiceChatModal" class="close-btn"><i class="fas fa-times"></i></button>
+            <h3>Elegance Voice Assistant</h3>
+            
+            <!-- Voice Visual Interface -->
+            <div class="voice-interface">
+                <div id="voiceWaveform" class="voice-waveform" style="display: none;">
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                </div>
+                <div id="voiceIndicator" class="voice-indicator">
+                    <div class="voice-icon-wrapper">
+                        <i class="fas fa-microphone voice-icon"></i>
+                    </div>
+                </div>
+                <div id="voiceStatus" class="voice-status-text"></div>
+            </div>
+            
+            <!-- Hidden transcript area (for debugging/accessibility) -->
+            <div id="voiceChatContent" class="voice-transcript" style="display: none;"></div>
+            
+            <!-- Voice Controls -->
+            <div class="voice-controls">
+                <button id="voiceRecordBtn" class="voice-btn">
+                    <i class="fas fa-microphone"></i>
+                    <span>Tap to Speak</span>
+                </button>
+                <button id="voiceStopBtn" class="voice-btn stop-btn" style="display: none;">
+                    <i class="fas fa-stop"></i>
+                    <span>Stop</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts - Production Order -->
+    <script src="{{ url_for('static', filename='js/toast.js') }}"></script>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
     {% block scripts %}
     {% endblock %}

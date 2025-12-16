@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Luxora - Admin{% endblock %}
+{% block title %}Elegance - Admin{% endblock %}
 {% block content %}
     <section id="admin" style="padding: 4rem 0; background-color: var(--gray-100);">
         <div class="container">
@@ -15,7 +15,9 @@
             <div class="product-grid">
                 {% for product in products %}
                     <div class="product-card">
-                        <img src="{{ product.image_url }}" alt="{{ product.name }}">
+                        <img src="{{ product.image_url }}" 
+                             alt="{{ product.name }}"
+                             onerror="if(this.src.indexOf('placeholder.com') === -1 && this.src.indexOf('default.jpg') === -1) { this.src='https://via.placeholder.com/300?text=No+Image'; } else { this.onerror=null; }">
                         <div class="product-details">
                             <h3 class="font-display">{{ product.name }}</h3>
                             <p>{{ product.description }}</p>

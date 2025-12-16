@@ -1,0 +1,272 @@
+/**
+ * Production-Ready Responsive Design
+ * Mobile-first approach with comprehensive breakpoints
+ */
+
+/* ============================================
+   RESPONSIVE BREAKPOINTS
+   ============================================ */
+/* 
+   sm: 640px   - Small devices (landscape phones)
+   md: 768px   - Medium devices (tablets)
+   lg: 1024px  - Large devices (desktops)
+   xl: 1280px  - Extra large devices
+   2xl: 1536px - 2X Extra large devices
+*/
+
+/* ============================================
+   NAVBAR RESPONSIVE
+   ============================================ */
+@media (max-width: 768px) {
+    #navbar .container {
+        padding: var(--space-3) var(--space-4);
+    }
+    
+    #navbar .logo {
+        font-size: var(--text-xl);
+    }
+    
+    .navbar-spacer {
+        padding-top: 4rem;
+    }
+}
+
+/* ============================================
+   HERO SECTION RESPONSIVE
+   ============================================ */
+@media (max-width: 640px) {
+    #hero {
+        height: 80vh;
+        min-height: 500px;
+    }
+    
+    #hero h1 {
+        font-size: var(--text-3xl);
+        margin-bottom: var(--space-4);
+    }
+    
+    #hero p {
+        font-size: var(--text-base);
+        margin-bottom: var(--space-5);
+    }
+    
+    #hero a {
+        padding: var(--space-3) var(--space-6);
+        font-size: var(--text-sm);
+    }
+}
+
+/* ============================================
+   PRODUCTS SECTION RESPONSIVE
+   ============================================ */
+@media (max-width: 640px) {
+    #products {
+        padding: var(--space-8) 0;
+    }
+    
+    #products .container {
+        max-width: 100%;
+        padding: 0 var(--space-4);
+    }
+    
+    #products h2 {
+        font-size: var(--text-2xl);
+        margin-bottom: var(--space-6);
+    }
+    
+    .product-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-4);
+    }
+    
+    .product-card img {
+        height: 250px;
+    }
+}
+
+@media (min-width: 641px) and (max-width: 1023px) {
+    .product-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* ============================================
+   MODAL RESPONSIVE
+   ============================================ */
+@media (max-width: 640px) {
+    .modal-content {
+        max-width: 95vw;
+        max-height: 95vh;
+        padding: var(--space-4);
+        border-radius: var(--radius-lg);
+    }
+    
+    #chatbotModal .modal-content,
+    #voiceChatModal .modal-content {
+        height: 90vh;
+    }
+}
+
+/* ============================================
+   FORMS RESPONSIVE
+   ============================================ */
+@media (max-width: 640px) {
+    form {
+        gap: var(--space-4);
+    }
+    
+    .form-input,
+    .form-textarea,
+    .form-select {
+        padding: var(--space-3);
+        font-size: var(--text-base);
+    }
+    
+    .btn {
+        width: 100%;
+        padding: var(--space-4) var(--space-6);
+    }
+}
+
+/* ============================================
+   CARDS RESPONSIVE
+   ============================================ */
+@media (max-width: 640px) {
+    .card {
+        padding: var(--space-4);
+    }
+    
+    .card-title {
+        font-size: var(--text-lg);
+    }
+}
+
+/* ============================================
+   GRID RESPONSIVE
+   ============================================ */
+@media (max-width: 640px) {
+    .category-grid,
+    .promise-grid,
+    .feature-grid,
+    .testimonial-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-4);
+    }
+}
+
+@media (min-width: 641px) and (max-width: 1023px) {
+    .category-grid,
+    .promise-grid,
+    .feature-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* ============================================
+   FOOTER RESPONSIVE
+   ============================================ */
+@media (max-width: 640px) {
+    footer {
+        padding: var(--space-6) 0;
+    }
+    
+    footer .container {
+        max-width: 100%;
+        padding: 0 var(--space-4);
+    }
+    
+    footer .social-links {
+        gap: var(--space-4);
+        margin-bottom: var(--space-4);
+    }
+    
+    footer .social-links a {
+        font-size: var(--text-lg);
+    }
+    
+    footer p {
+        font-size: var(--text-xs);
+    }
+}
+
+/* ============================================
+   TOAST RESPONSIVE
+   ============================================ */
+@media (max-width: 640px) {
+    .toast-container {
+        top: var(--space-2);
+        right: var(--space-2);
+        left: var(--space-2);
+        max-width: none;
+    }
+    
+    .toast {
+        min-width: auto;
+        width: 100%;
+    }
+}
+
+/* ============================================
+   UTILITY CLASSES FOR RESPONSIVE
+   ============================================ */
+.hide-mobile {
+    display: block;
+}
+
+.show-mobile {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .hide-mobile {
+        display: none !important;
+    }
+    
+    .show-mobile {
+        display: block !important;
+    }
+}
+
+/* ============================================
+   TOUCH FRIENDLY SIZES
+   ============================================ */
+@media (hover: none) and (pointer: coarse) {
+    /* Touch devices */
+    .btn,
+    button,
+    a {
+        min-height: 44px;
+        min-width: 44px;
+    }
+    
+    .form-input,
+    .form-textarea,
+    .form-select {
+        min-height: 44px;
+        font-size: 16px; /* Prevents zoom on iOS */
+    }
+}
+
+/* ============================================
+   PRINT STYLES
+   ============================================ */
+@media print {
+    #navbar,
+    footer,
+    .btn,
+    .modal-content,
+    .toast-container {
+        display: none !important;
+    }
+    
+    body {
+        background: white;
+        color: black;
+    }
+    
+    .product-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+}
+

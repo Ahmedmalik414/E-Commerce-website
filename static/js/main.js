@@ -196,6 +196,35 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // Function to fix spacing in text (post-processing)
+    function fixTextSpacing(text) {
+        if (!text) return text;
+        
+        // Fix spacing after punctuation followed by uppercase (handles "news!Ifound" -> "news! I found")
+        text = text.replace(/([!?.])([A-Z])/g, '$1 $2');
+        
+        // Fix spacing between lowercase and uppercase (handles "Greatnews" -> "Great news")
+        text = text.replace(/([a-z])([A-Z])/g, '$1 $2');
+        
+        // Fix spacing between numbers and letters
+        text = text.replace(/([0-9])([A-Za-z])/g, '$1 $2');
+        text = text.replace(/([A-Za-z])([0-9])/g, '$1 $2');
+        
+        // Fix spacing around colons
+        text = text.replace(/(:)([A-Za-z0-9$])/g, '$1 $2');
+        
+        // Fix spacing around dollar signs (but keep $30 as is)
+        text = text.replace(/([a-zA-Z])(\$)/g, '$1 $2');
+        
+        // Fix spacing after punctuation
+        text = text.replace(/([.,!?;])([A-Za-z0-9])/g, '$1 $2');
+        
+        // Clean up multiple spaces
+        text = text.replace(/ +/g, ' ');
+        
+        return text;
+    }
+
     if (chatInputField && chatContent) {
         chatInputField.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && !e.shiftKey && chatInputField.value.trim() !== '') {
@@ -214,7 +243,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 chatContent.appendChild(typingMsg);
                 chatContent.scrollTop = chatContent.scrollHeight;
 
-                // Remove typing indicator and create bot message element for streaming
+                // Remove typing indicator and create bot message element
                 typingMsg.remove();
                 const botMsg = document.createElement('p');
                 botMsg.className = 'bot-message';
@@ -222,74 +251,36 @@ document.addEventListener('DOMContentLoaded', () => {
                 chatContent.appendChild(botMsg);
                 chatContent.scrollTop = chatContent.scrollHeight;
 
-                // Use streaming endpoint
-                fetch('/chat/stream', {
+                // Use non-streaming endpoint
+                fetch('/chat', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ message: message })
                 })
                     .then(response => {
                         if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+                        return response.json();
+                    })
+                    .then(data => {
+                        // Remove typing indicator if still present
+                        typingMsg.remove();
                         
-                        const reader = response.body.getReader();
-                        const decoder = new TextDecoder();
-                        let buffer = '';
-                        
-                        function readStream() {
-                            reader.read().then(({ done, value }) => {
-                                if (done) {
-                                    // Process any remaining buffer
-                                    if (buffer.trim()) {
-                                        const lines = buffer.split('\n');
-                                        for (const line of lines) {
-                                            if (line.startsWith('data: ')) {
-                                                const data = line.slice(6).trim();
-                                                if (data && data !== '[DONE]') {
-                                                    botMsg.textContent += data;
-                                                }
-                                            }
-                                        }
-                                    }
-                                    chatContent.scrollTop = chatContent.scrollHeight;
-                                    return;
-                                }
-                                
-                                // Decode chunk and add to buffer
-                                buffer += decoder.decode(value, { stream: true });
-                                
-                                // Process complete lines
-                                const lines = buffer.split('\n');
-                                buffer = lines.pop() || ''; // Keep incomplete line in buffer
-                                
-                                for (const line of lines) {
-                                    if (line.startsWith('data: ')) {
-                                        const data = line.slice(6).trim();
-                                        
-                                        if (data === '[DONE]') {
-                                            chatContent.scrollTop = chatContent.scrollHeight;
-                                            return;
-                                        }
-                                        
-                                        if (data) {
-                                            // Append token to bot message immediately
-                                            botMsg.textContent += data;
-                                            chatContent.scrollTop = chatContent.scrollHeight;
-                                        }
-                                    }
-                                }
-                                
-                                readStream(); // Continue reading
-                            }).catch(error => {
-                                console.error('Streaming error:', error);
-                                botMsg.textContent += '\n\nError occurred while streaming. Please try again.';
-                        chatContent.scrollTop = chatContent.scrollHeight;
-                            });
+                        // Display the response
+                        if (data.response) {
+                            botMsg.textContent = data.response;
+                        } else if (data.error) {
+                            botMsg.textContent = data.error;
+                        } else {
+                            botMsg.textContent = 'Error: Invalid response from server.';
                         }
                         
-                        readStream();
+                        // Apply spacing fixes
+                        botMsg.textContent = fixTextSpacing(botMsg.textContent);
+                        chatContent.scrollTop = chatContent.scrollHeight;
                     })
                     .catch(error => {
                         console.error('Fetch error:', error);
+                        typingMsg.remove();
                         botMsg.textContent = 'Error occurred! Please try again.';
                         chatContent.scrollTop = chatContent.scrollHeight;
                     });
@@ -325,6 +316,9 @@ document.addEventListener('DOMContentLoaded', () => {
     let isRecording = false;
     let synth = window.speechSynthesis;
     let isVoiceModalOpen = false; // Track if voice modal is open
+    let errorCount = 0; // Track consecutive errors
+    let maxErrors = 3; // Max errors before stopping
+    let lastErrorTime = 0; // Track when last error occurred
     
     // Helper function to check if modal is open
     function isVoiceModalOpenCheck() {
@@ -459,58 +453,83 @@ document.addEventListener('DOMContentLoaded', () => {
             const voiceStatusText = document.getElementById('voiceStatus');
             const voiceIndicator = document.getElementById('voiceIndicator');
             
+            const now = Date.now();
+            // Reset error count if enough time has passed (30 seconds)
+            if (now - lastErrorTime > 30000) {
+                errorCount = 0;
+            }
+            errorCount++;
+            lastErrorTime = now;
+            
             let errorMessage = 'Error occurred';
+            let shouldRestart = false;
+            
             if (event.error === 'no-speech') {
                 errorMessage = 'No speech detected. Please try again.';
-                // Auto-restart after no-speech error
-                setTimeout(() => {
-                    if (!isRecording) {
-                        try {
-                            isRecording = true;
-                            recognition.start();
-                        } catch (e) {
-                            console.log('Auto-restart after no-speech:', e.message);
-                        }
-                    }
-                }, 500);
+                // Only auto-restart if we haven't hit max errors
+                if (errorCount < maxErrors) {
+                    shouldRestart = true;
+                }
             } else if (event.error === 'audio-capture') {
                 errorMessage = 'Microphone not found. Please check your microphone.';
             } else if (event.error === 'not-allowed') {
                 errorMessage = 'Microphone permission denied. Please allow microphone access.';
             } else if (event.error === 'network') {
                 errorMessage = 'Network error. Please check your connection.';
+            } else if (event.error === 'aborted') {
+                // Recognition was stopped manually, don't show error
+                return;
             } else {
                 errorMessage = `Error: ${event.error}. Please try again.`;
             }
             
-            if (voiceStatusText) {
-                voiceStatusText.textContent = errorMessage;
-                voiceStatusText.classList.remove('listening', 'processing', 'speaking');
-            }
-            if (voiceIndicator) {
-                voiceIndicator.classList.remove('listening', 'processing', 'speaking');
+            // Only show error if it's not a no-speech error or if we've hit max errors
+            if (event.error !== 'no-speech' || errorCount >= maxErrors) {
+                if (voiceStatusText) {
+                    voiceStatusText.textContent = errorMessage;
+                    voiceStatusText.classList.remove('listening', 'processing', 'speaking');
+                }
+                if (voiceIndicator) {
+                    voiceIndicator.classList.remove('listening', 'processing', 'speaking');
+                }
             }
             
-            // Only stop if it's a critical error (not no-speech)
-            if (event.error !== 'no-speech') {
+            // Stop if critical error or too many errors
+            if (event.error !== 'no-speech' || errorCount >= maxErrors) {
                 stopRecording();
+            } else if (shouldRestart && !isRecording && isVoiceModalOpenCheck()) {
+                // Auto-restart after no-speech error with delay
+                setTimeout(() => {
+                    if (!isRecording && isVoiceModalOpenCheck() && errorCount < maxErrors) {
+                        try {
+                            isRecording = true;
+                            recognition.start();
+                        } catch (e) {
+                            console.log('Auto-restart after no-speech:', e.message);
+                            stopRecording();
+                        }
+                    }
+                }, 1000);
             }
         };
 
         recognition.onend = () => {
-            // Only auto-restart if modal is still open and recording flag is true
-            if (isRecording && isVoiceModalOpenCheck()) {
+            // Only auto-restart if modal is still open, recording flag is true, and we haven't hit max errors
+            if (isRecording && isVoiceModalOpenCheck() && errorCount < maxErrors) {
                 try {
                     // Small delay before restarting to avoid immediate restart issues
                     setTimeout(() => {
-                        // Double-check modal is still open before restarting
-                        if (isRecording && isVoiceModalOpenCheck()) {
+                        // Double-check modal is still open and error count is still low
+                        if (isRecording && isVoiceModalOpenCheck() && errorCount < maxErrors) {
                             recognition.start();
+                        } else {
+                            stopRecording();
                         }
-                    }, 100);
+                    }, 200);
                 } catch (error) {
-                    // Recognition might already be starting, ignore error
-                    console.log('Recognition restart:', error.message);
+                    // Recognition might already be starting, stop recording
+                    console.log('Recognition restart error:', error.message);
+                    stopRecording();
                 }
             } else {
                 stopRecording();
@@ -615,13 +634,26 @@ document.addEventListener('DOMContentLoaded', () => {
         if (voiceWaveform) {
             voiceWaveform.style.display = 'none';
         }
-        if (voiceStatusText && !voiceStatusText.textContent.includes('Error') && !voiceStatusText.textContent.includes('Speaking')) {
-            voiceStatusText.textContent = '';
+        // Only clear status if it's not an error message
+        if (voiceStatusText) {
+            const statusText = voiceStatusText.textContent.toLowerCase();
+            if (!statusText.includes('error') && !statusText.includes('speaking') && !statusText.includes('microphone')) {
+                voiceStatusText.textContent = '';
+            }
             voiceStatusText.classList.remove('listening', 'processing', 'speaking');
         }
     }
 
     function sendVoiceMessage(message) {
+        // Check if modal is still open before processing
+        if (!isVoiceModalOpenCheck()) {
+            stopAllVoiceActivities();
+            return;
+        }
+        
+        // Reset error count on successful message
+        errorCount = 0;
+        
         // Update visual to processing state
         const voiceIndicator = document.getElementById('voiceIndicator');
         const voiceStatusText = document.getElementById('voiceStatus');
@@ -636,128 +668,101 @@ document.addEventListener('DOMContentLoaded', () => {
             voiceStatusText.classList.remove('listening', 'speaking');
         }
 
-        // Use streaming endpoint
-        fetch('/chat/stream', {
+        // Use non-streaming endpoint
+        fetch('/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ message: message })
         })
             .then(response => {
                 if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
-                
-                const reader = response.body.getReader();
-                const decoder = new TextDecoder();
-                let buffer = '';
-                let fullResponse = '';
-                
-                function readStream() {
-                    reader.read().then(({ done, value }) => {
-                        if (done) {
-                            // Process any remaining buffer
-                            if (buffer.trim()) {
-                                const lines = buffer.split('\n');
-                                for (const line of lines) {
-                                    if (line.startsWith('data: ')) {
-                                        const data = line.slice(6).trim();
-                                        if (data && data !== '[DONE]') {
-                                            botMsg.textContent += data;
-                                            fullResponse += data;
-                                        }
-                                    }
-                                }
-                            }
-                            
-                            // Speak the response
-                            if (fullResponse.trim()) {
-                                // Update visual to speaking state
-                                const voiceIndicator = document.getElementById('voiceIndicator');
-                                const voiceStatusText = document.getElementById('voiceStatus');
-                                
-                                if (voiceIndicator) {
-                                    voiceIndicator.classList.remove('listening', 'processing');
-                                    voiceIndicator.classList.add('speaking');
-                                }
-                                if (voiceStatusText) {
-                                    voiceStatusText.textContent = 'Speaking...';
-                                    voiceStatusText.classList.remove('listening', 'processing');
-                                    voiceStatusText.classList.add('speaking');
-                                }
-                                
-                                speakText(fullResponse);
-                            } else {
-                                stopRecording();
-                            }
-                            return;
-                        }
-                        
-                        // Decode chunk and add to buffer
-                        buffer += decoder.decode(value, { stream: true });
-                        
-                        // Process complete lines
-                        const lines = buffer.split('\n');
-                        buffer = lines.pop() || ''; // Keep incomplete line in buffer
-                        
-                        for (const line of lines) {
-                            if (line.startsWith('data: ')) {
-                                const data = line.slice(6).trim();
-                                
-                                if (data === '[DONE]') {
-                                    // Speak the complete response
-                                    if (fullResponse.trim()) {
-                                        // Update visual to speaking state
-                                        const voiceIndicator = document.getElementById('voiceIndicator');
-                                        const voiceStatusText = document.getElementById('voiceStatus');
-                                        
-                                        if (voiceIndicator) {
-                                            voiceIndicator.classList.remove('listening', 'processing');
-                                            voiceIndicator.classList.add('speaking');
-                                        }
-                                        if (voiceStatusText) {
-                                            voiceStatusText.textContent = 'Speaking...';
-                                            voiceStatusText.classList.remove('listening', 'processing');
-                                            voiceStatusText.classList.add('speaking');
-                                        }
-                                        
-                                        speakText(fullResponse);
-        } else {
-                                        stopRecording();
-                                    }
-                                    return;
-                                }
-                                
-                                if (data) {
-                                    // Just accumulate response for speaking (no text display)
-                                    fullResponse += data;
-                                }
-                            }
-                        }
-                        
-                        readStream(); // Continue reading
-                    }).catch(error => {
-                        console.error('Streaming error:', error);
-                        const voiceStatusText = document.getElementById('voiceStatus');
-                        if (voiceStatusText) {
-                            voiceStatusText.textContent = 'Error occurred. Please try again.';
-                            voiceStatusText.classList.remove('listening', 'processing', 'speaking');
-                        }
-                        stopRecording();
-                    });
+                return response.json();
+            })
+            .then(data => {
+                // Check if modal is still open before processing
+                if (!isVoiceModalOpenCheck()) {
+                    stopAllVoiceActivities();
+                    return;
                 }
                 
-                readStream();
+                let fullResponse = '';
+                let isError = false;
+                
+                if (data.response) {
+                    fullResponse = data.response;
+                } else if (data.error) {
+                    fullResponse = data.error;
+                    isError = true;
+                } else {
+                    fullResponse = 'Error: Invalid response from server.';
+                    isError = true;
+                }
+                
+                // Don't speak error messages, only display them
+                if (isError) {
+                    const voiceStatusText = document.getElementById('voiceStatus');
+                    const voiceIndicator = document.getElementById('voiceIndicator');
+                    
+                    if (voiceStatusText) {
+                        voiceStatusText.textContent = fullResponse;
+                        voiceStatusText.classList.remove('listening', 'processing', 'speaking');
+                    }
+                    if (voiceIndicator) {
+                        voiceIndicator.classList.remove('listening', 'processing', 'speaking');
+                    }
+                    
+                    // Don't restart after errors, let user click button again
+                    stopRecording();
+                    return;
+                }
+                
+                // Speak the response only if it's not an error and modal is still open
+                if (fullResponse.trim() && isVoiceModalOpenCheck() && !isError) {
+                    // Update visual to speaking state
+                    const voiceIndicator = document.getElementById('voiceIndicator');
+                    const voiceStatusText = document.getElementById('voiceStatus');
+                    
+                    if (voiceIndicator) {
+                        voiceIndicator.classList.remove('listening', 'processing');
+                        voiceIndicator.classList.add('speaking');
+                    }
+                    if (voiceStatusText) {
+                        voiceStatusText.textContent = 'Speaking...';
+                        voiceStatusText.classList.remove('listening', 'processing');
+                        voiceStatusText.classList.add('speaking');
+                    }
+                    
+                    speakText(fullResponse);
+                } else {
+                    stopRecording();
+                }
             })
             .catch(error => {
                 console.error('Fetch error:', error);
-                const voiceStatusText = document.getElementById('voiceStatus');
-                if (voiceStatusText) {
-                    voiceStatusText.textContent = 'Error occurred. Please try again.';
-                    voiceStatusText.classList.remove('listening', 'processing', 'speaking');
+                errorCount++;
+                // Only show error if modal is still open, but don't speak it
+                if (isVoiceModalOpenCheck()) {
+                    const voiceStatusText = document.getElementById('voiceStatus');
+                    const voiceIndicator = document.getElementById('voiceIndicator');
+                    if (voiceStatusText) {
+                        voiceStatusText.textContent = 'Error occurred. Please try again.';
+                        voiceStatusText.classList.remove('listening', 'processing', 'speaking');
+                    }
+                    if (voiceIndicator) {
+                        voiceIndicator.classList.remove('listening', 'processing', 'speaking');
+                    }
                 }
+                // Don't restart after errors, let user click button again
                 stopRecording();
             });
     }
 
     function speakText(text) {
+        // Check if modal is still open before speaking
+        if (!isVoiceModalOpenCheck()) {
+            return; // Don't speak if modal is closed
+        }
+        
         // Cancel any ongoing speech
         synth.cancel();
         
@@ -796,6 +801,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 return; // Don't restart if modal is closed
             }
             
+            // Only restart if we haven't hit max errors
+            if (errorCount >= maxErrors) {
+                stopRecording();
+                return;
+            }
+            
             // Auto-restart listening after bot finishes speaking
             const voiceIndicator = document.getElementById('voiceIndicator');
             const voiceStatusText = document.getElementById('voiceStatus');
@@ -808,11 +819,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 voiceStatusText.classList.remove('speaking', 'processing');
             }
             
-            // Restart recognition for continuous listening only if modal is open
-            if (!isRecording && isVoiceModalOpenCheck()) {
+            // Restart recognition for continuous listening only if modal is open and error count is low
+            if (!isRecording && isVoiceModalOpenCheck() && errorCount < maxErrors) {
                 try {
-                    isRecording = true;
-                    recognition.start();
+                    // Small delay before restarting
+                    setTimeout(() => {
+                        if (!isRecording && isVoiceModalOpenCheck() && errorCount < maxErrors) {
+                            isRecording = true;
+                            recognition.start();
+                        }
+                    }, 500);
                 } catch (error) {
                     console.log('Auto-restart recognition:', error.message);
                     // If restart fails, show button again
@@ -823,11 +839,17 @@ document.addEventListener('DOMContentLoaded', () => {
         
         utterance.onerror = (event) => {
             console.error('Speech synthesis error:', event.error);
+            errorCount++;
             const voiceStatusText = document.getElementById('voiceStatus');
+            const voiceIndicator = document.getElementById('voiceIndicator');
             if (voiceStatusText) {
                 voiceStatusText.textContent = 'Error speaking. Please try again.';
                 voiceStatusText.classList.remove('listening', 'processing', 'speaking');
             }
+            if (voiceIndicator) {
+                voiceIndicator.classList.remove('listening', 'processing', 'speaking');
+            }
+            // Don't restart after speech errors, let user click button again
             stopRecording();
         };
         
@@ -838,6 +860,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function stopAllVoiceActivities() {
         // Set recording flag to false FIRST to prevent any auto-restarts
         isRecording = false;
+        // Reset error count when stopping all activities
+        errorCount = 0;
         
         // Stop recognition
         if (recognition) {
@@ -916,6 +940,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Close voice chat modal
             if (voiceChatModal && voiceChatModal.classList.contains('open')) {
                 stopAllVoiceActivities();
+                isVoiceModalOpen = false;
                 voiceChatModal.classList.remove('open');
             }
             // Close mobile menu

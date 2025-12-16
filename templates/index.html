@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}Luxora - Fashion Accessories & Apparel{% endblock %}
+{% block title %}Elegance - Fashion Accessories & Apparel{% endblock %}
 {% block content %}
     <section id="hero" class="hero-section">
         <div class="hero-content">
-            <h1 class="font-display">Elevate Your Style with Luxora</h1>
+            <h1 class="font-display">Elevate Your Style with Elegance</h1>
             <p class="hero-tagline">Discover an exquisite collection of watches, jewelry, clothing, and shoes crafted for the discerning connoisseur.</p>
             <a href="#products" class="cta-button">Shop Fashion Accessories & Apparel</a>
         </div>
@@ -12,8 +12,8 @@
     <section id="brand-story" class="story-section">
         <div class="container">
             <h2 class="font-display">Our Legacy of Luxury</h2>
-            <p class="section-intro">Founded by visionaries Hassaan and Ahmed, Luxora redefines elegance through a curated selection of fashion accessories and apparel. Our passion for craftsmanship drives us to source the finest materials and collaborate with world-renowned artisans to create timeless pieces that embody sophistication.</p>
-            <p>From statement watches to bespoke jewelry, tailored clothing to designer shoes, every Luxora item is a masterpiece designed to elevate your presence. Join us in celebrating the art of luxury.</p>
+            <p class="section-intro">Founded by visionaries Hassaan and Ahmed, Elegance redefines luxury through a curated selection of fashion accessories and apparel. Our passion for craftsmanship drives us to source the finest materials and collaborate with world-renowned artisans to create timeless pieces that embody sophistication.</p>
+            <p>From statement watches to bespoke jewelry, tailored clothing to designer shoes, every Elegance item is a masterpiece designed to elevate your presence. Join us in celebrating the art of luxury.</p>
             <a href="#products" class="secondary-cta">Discover Our Collection</a>
         </div>
     </section>
@@ -59,7 +59,7 @@
                 <div class="product-card">
                     <img src="{{ product.image_url }}" 
                          alt="{{ product.name }}" 
-                         onerror="this.src='/static/uploads/default.jpg'; console.log('Image load failed for {{ product.name }}: ', this.src, 'Original URL: ', '{{ product.image_url }}');"
+                         onerror="if(this.src.indexOf('placeholder.com') === -1 && this.src.indexOf('default.jpg') === -1) { this.src='https://via.placeholder.com/300?text=No+Image'; } else { this.onerror=null; }"
                          data-debug="{{ product.image_url }}">
                     <div class="product-details">
                         <h3 class="font-display">{{ product.name }}</h3>
@@ -76,7 +76,7 @@
 
     <section id="promises" class="promises-section">
         <div class="container">
-            <h2 class="font-display">The Luxora Promise</h2>
+            <h2 class="font-display">The Elegance Promise</h2>
             <div class="promise-grid">
                 <div class="promise-card">
                     <i class="fas fa-gem"></i>
@@ -86,7 +86,7 @@
                 <div class="promise-card">
                     <i class="fas fa-certificate"></i>
                     <h3 class="font-display">Authenticity Guaranteed</h3>
-                    <p>Every Luxora item comes with a certificate of authenticity, verifying its craftsmanship and origin.</p>
+                    <p>Every Elegance item comes with a certificate of authenticity, verifying its craftsmanship and origin.</p>
                 </div>
                 <div class="promise-card">
                     <i class="fas fa-shipping-fast"></i>
@@ -104,7 +104,7 @@
 
     <section id="features" class="features-section">
         <div class="container">
-            <h2 class="font-display">Why Choose Luxora</h2>
+            <h2 class="font-display">Why Choose Elegance</h2>
             <div class="feature-grid">
                 <div class="feature-card">
                     <div class="feature-icon"><i class="fas fa-award"></i></div>
@@ -127,12 +127,12 @@
 
     <section id="testimonials" class="testimonials-section">
         <div class="container">
-            <h2 class="font-display">Voices of Luxora</h2>
+            <h2 class="font-display">Voices of Elegance</h2>
             <div class="testimonial-grid">
                 <div class="testimonial-card">
                     <img src="{{ url_for('static', filename='images/ahmedpic.jpeg') }}" alt="Ahmed, Co-Owner">
                     <h3>Ahmed, Co-Owner</h3>
-                    <p class="italic">"Luxora is our commitment to crafting timeless luxury for those who aspire to greatness."</p>
+                    <p class="italic">"Elegance is our commitment to crafting timeless luxury for those who aspire to greatness."</p>
                 </div>
                 <div class="testimonial-card">
                     <img src="{{ url_for('static', filename='images/hassaan.jpeg') }}" alt="Hassaan, Co-Owner">
@@ -146,8 +146,8 @@
 
     <section id="experience" class="experience-section">
         <div class="container">
-            <h2 class="font-display">The Luxora Experience</h2>
-            <p class="section-intro">Shopping with Luxora is more than a purchase—it’s a journey into luxury. Enjoy personalized recommendations, exclusive previews, and a seamless checkout process designed with you in mind.</p>
+            <h2 class="font-display">The Elegance Experience</h2>
+            <p class="section-intro">Shopping with Elegance is more than a purchase—it's a journey into luxury. Enjoy personalized recommendations, exclusive previews, and a seamless checkout process designed with you in mind.</p>
             <a href="{{ url_for('cart') }}" class="cta-button">Start Your Journey</a>
         </div>
     </section>
@@ -158,15 +158,29 @@
             document.querySelectorAll('.add-to-cart-btn').forEach(button => {
                 button.addEventListener('click', () => {
                     const id = button.dataset.id;
+                    // Add loading state
+                    button.classList.add('loading');
+                    button.disabled = true;
+                    
                     fetch(`/add_to_cart/${id}`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' }
                     })
                         .then(response => response.json())
-                        .then(data => alert(data.message))
+                        .then(data => {
+                            if (data.message) {
+                                toast.success(data.message);
+                            } else {
+                                toast.success('Product added to cart successfully!');
+                            }
+                        })
                         .catch(error => {
                             console.error('Error:', error);
-                            alert('Failed to add product to cart');
+                            toast.error('Failed to add product to cart. Please try again.');
+                        })
+                        .finally(() => {
+                            button.classList.remove('loading');
+                            button.disabled = false;
                         });
                 });
             });

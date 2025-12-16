@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Luxora - Cart{% endblock %}
+{% block title %}Elegance - Cart{% endblock %}
 {% block content %}
     <section id="cart" style="padding: 4rem 0; background-color: var(--gray-100);">
         <div class="container">
@@ -7,7 +7,9 @@
             <div class="product-grid">
                 {% for item in cart_products %}
                     <div class="product-card">
-                        <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">
+                        <img src="{{ item.product.image_url }}" 
+                             alt="{{ item.product.name }}"
+                             onerror="if(this.src.indexOf('placeholder.com') === -1 && this.src.indexOf('default.jpg') === -1) { this.src='https://via.placeholder.com/300?text=No+Image'; } else { this.onerror=null; }">
                         <div class="product-details">
                             <h3 class="font-display">{{ item.product.name }}</h3>
                             <p>Price: ${{ "%.2f" | format(item.product.price) }}</p>
@@ -36,13 +38,25 @@
             document.querySelectorAll('.remove-from-cart-btn').forEach(button => {
                 button.addEventListener('click', () => {
                     const id = button.dataset.id;
+                    // Add loading state
+                    button.classList.add('loading');
+                    button.disabled = true;
+                    
                     fetch(`/remove_from_cart/${id}`, { method: 'POST' })
                         .then(response => response.json())
                         .then(data => {
-                            alert(data.message);
-                            location.reload();  // Refresh to update cart display
+                            toast.success(data.message || 'Item removed from cart');
+                            // Smooth reload after a brief delay
+                            setTimeout(() => {
+                                location.reload();
+                            }, 500);
                         })
-                        .catch(error => console.error('Error:', error));
+                        .catch(error => {
+                            console.error('Error:', error);
+                            toast.error('Failed to remove item. Please try again.');
+                            button.classList.remove('loading');
+                            button.disabled = false;
+                        });
                 });
             });
         });

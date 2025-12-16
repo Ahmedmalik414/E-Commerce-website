@@ -13,10 +13,17 @@ tf.get_logger().setLevel('ERROR')
 from pinecone import Pinecone, ServerlessSpec
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain.text_splitter import RecursiveCharacterTextSplitter
+from dotenv import load_dotenv
 
-os.environ["PINECONE_API_KEY"] = "pcsk_U25FJ_2HePT7XiukFGVfSQubd5qhMCmmDbxRFKuKVu6o39uDoz2wLfr7KnxAvpHg8SwKG"
+# Load environment variables from .env file
+load_dotenv()
+
 PINECONE_API_KEY = os.getenv("PINECONE_API_KEY")
-INDEX_NAME = "luxora-supportt"  
+if not PINECONE_API_KEY:
+    raise ValueError("PINECONE_API_KEY not found in environment variables. Please set it in .env file.")
+
+os.environ["PINECONE_API_KEY"] = PINECONE_API_KEY
+INDEX_NAME = os.getenv("PINECONE_INDEX_NAME", "luxora-supportt")  
 
 def load_jsonl(file_path):
     print("\n" + "="*50)

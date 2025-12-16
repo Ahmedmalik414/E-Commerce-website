@@ -1,21 +1,69 @@
-from flask import Flask, render_template, request, session, redirect, url_for, jsonify, Response
+from flask import Flask, render_template, request, session, redirect, url_for, jsonify, Response, send_from_directory
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 import os
 from werkzeug.utils import secure_filename
 from datetime import datetime
 import logging
-from chatbot import chatting
+from dotenv import load_dotenv
+from chatbot import chatting, chatting_stream
+from chat_history import add_message, get_history, clear_history
+from config import rate_limit, sanitize_input, validate_message
+import uuid
 
-app = Flask(__name__)
-app.secret_key = 'your_secret_key'  # Change to a secure key in production
+# Load environment variables from .env 
+load_dotenv()
 
-# Configure logging
-logging.basicConfig(level=logging.DEBUG)
+# Configure logging for production (must be before logger usage)
+log_level = os.getenv('LOG_LEVEL', 'INFO').upper()
+logging.basicConfig(
+    level=getattr(logging, log_level, logging.INFO),
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    handlers=[
+        logging.FileHandler('app.log'),
+        logging.StreamHandler()
+    ]
+)
 logger = logging.getLogger(__name__)
 
+app = Flask(__name__)
+app.config['TEMPLATES_AUTO_RELOAD'] = True  # Auto-reload templates
+
+# Production-ready secret key handling
+secret_key = os.getenv('SECRET_KEY')
+if not secret_key:
+    logger.warning("SECRET_KEY not set in environment variables. Using default (INSECURE for production!)")
+    secret_key = 'your_secret_key_change_in_production'
+app.secret_key = secret_key
+
+# Security headers
+@app.after_request
+def set_security_headers(response):
+    """Add security headers to all responses."""
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['X-Frame-Options'] = 'DENY'
+    response.headers['X-XSS-Protection'] = '1; mode=block'
+    if os.getenv('FLASK_DEBUG', 'False').lower() != 'true':
+        response.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
+    return response
+
+
 # MySQL Configuration
-app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql://root:03345265362@localhost/luxora'
+database_uri = os.getenv('DATABASE_URI')
+if not database_uri:
+    # Build from individual components if DATABASE_URI is not set
+    db_user = os.getenv('DB_USER', 'root')
+    db_password = os.getenv('DB_PASSWORD', '')
+    db_host = os.getenv('DB_HOST', 'localhost')
+    db_name = os.getenv('DB_NAME', 'luxora')
+    # Use mysql+pymysql:// for better compatibility
+    database_uri = f'mysql+pymysql://{db_user}:{db_password}@{db_host}/{db_name}'
+else:
+    # If DATABASE_URI is provided, ensure it uses pymysql if it's a mysql:// URI
+    if database_uri.startswith('mysql://') and 'pymysql' not in database_uri:
+        database_uri = database_uri.replace('mysql://', 'mysql+pymysql://', 1)
+
+app.config['SQLALCHEMY_DATABASE_URI'] = database_uri
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 # Upload Configuration
@@ -34,6 +82,9 @@ def clear_session():
     if 'loggedin' not in session:
         session.pop('loggedin', None)
         session.pop('user_id', None)
+    
+    # Clear chat history when session expires (optional - can be triggered manually)
+    # This is handled by the /chat/clear endpoint or can be done on logout
 
 # Models
 class User(db.Model):
@@ -81,6 +132,34 @@ class OrderItem(db.Model):
 
     def __repr__(self):
         return f'<OrderItem {self.product_name}>'
+
+# Route to serve default image (prevents 404 errors)
+@app.route('/static/uploads/default.jpg')
+def default_image():
+    """Serve a default placeholder image to prevent 404 errors."""
+    try:
+        # Try to serve from static/uploads if it exists
+        default_path = os.path.join(app.config['UPLOAD_FOLDER'], 'default.jpg')
+        if os.path.exists(default_path):
+            return send_from_directory(app.config['UPLOAD_FOLDER'], 'default.jpg')
+        
+        # Return a minimal 1x1 transparent PNG as placeholder
+        # This prevents 404 errors while the browser loads the actual placeholder from via.placeholder.com
+        transparent_png = (
+            b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01'
+            b'\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\nIDATx\x9cc\x00'
+            b'\x01\x00\x00\x05\x00\x01\r\n-\xdb\x00\x00\x00\x00IEND\xaeB`\x82'
+        )
+        response = Response(transparent_png, mimetype='image/png')
+        response.headers['Cache-Control'] = 'public, max-age=3600'
+        return response
+    except Exception as e:
+        logger.error(f"Error serving default image: {e}")
+        # Return minimal transparent PNG as last resort
+        return Response(
+            b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\nIDATx\x9cc\x00\x01\x00\x00\x05\x00\x01\r\n-\xdb\x00\x00\x00\x00IEND\xaeB`\x82',
+            mimetype='image/png'
+        )
 
 # Routes
 @app.route('/')
@@ -157,7 +236,8 @@ def orders():
 def login():
     if request.method == 'POST':
         password = request.form['password']
-        if password == 'admin123':  # Replace with secure auth in production
+        admin_password = os.getenv('ADMIN_PASSWORD', 'admin123')
+        if password == admin_password:  # Replace with secure auth in production
             session['loggedin'] = True
             session['user_id'] = 1
             return redirect(url_for('admin'))
@@ -280,14 +360,137 @@ def checkout():
         return f"Error during checkout: {str(e)}", 500
  
 @app.route("/chat", methods=["POST"])
+@rate_limit(max_requests=30, window=60)
 def chat():
+    """Non-streaming chat endpoint."""
     try:
+        if not request.is_json:
+            return jsonify({"error": "Request must be JSON"}), 400
+        
         question = request.json.get("message")
         if not question:
             return jsonify({"error": "No question provided"}), 400
-        response = chatting(question)
+        
+        # Sanitize and validate input
+        question = sanitize_input(question, max_length=1000)
+        is_valid, error_msg = validate_message(question)
+        if not is_valid:
+            logger.warning(f"Invalid message rejected: {error_msg}")
+            return jsonify({"error": error_msg}), 400
+        
+        # Get or create session ID for chat history
+        if 'chat_session_id' not in session:
+            session['chat_session_id'] = str(uuid.uuid4())
+        
+        session_id = session['chat_session_id']
+        
+        # Save user message to history
+        add_message(session_id, 'user', question)
+        
+        # Get conversation history
+        history = get_history(session_id)
+        
+        logger.info(f"Chat request received from {request.remote_addr}: {question[:50]}...")
+        response = chatting(question, history=history)
+        
+        # Save bot response to history
+        add_message(session_id, 'assistant', response)
+        
+        logger.info("Chat response generated successfully")
         return jsonify({"response": response})
     except Exception as e:
+        logger.exception("Error in chat endpoint")
+        import pymysql
+        error_str = str(e)
+        # Check for pymysql ProgrammingError - don't expose technical details
+        if isinstance(e, pymysql.err.ProgrammingError) or "ProgrammingError" in error_str or "pymysql" in error_str.lower():
+            return jsonify({"error": "I couldn't process your request. Could you please rephrase your question about our products?", "message": "I couldn't process your request. Could you please rephrase your question about our products?"}), 500
+        return jsonify({"error": "An error occurred while processing your request. Please try again.", "message": "An error occurred while processing your request. Please try again."}), 500
+
+
+@app.route("/chat/stream", methods=["POST"])
+@rate_limit(max_requests=30, window=60)
+def chat_stream():
+    """Streaming chat endpoint using Server-Sent Events."""
+    try:
+        if not request.is_json:
+            return jsonify({"error": "Request must be JSON"}), 400
+        
+        question = request.json.get("message")
+        if not question:
+            return jsonify({"error": "No question provided"}), 400
+        
+        # Sanitize and validate input
+        question = sanitize_input(question, max_length=1000)
+        is_valid, error_msg = validate_message(question)
+        if not is_valid:
+            logger.warning(f"Invalid message rejected: {error_msg}")
+            return jsonify({"error": error_msg}), 400
+        
+        # Get or create session ID for chat history
+        if 'chat_session_id' not in session:
+            session['chat_session_id'] = str(uuid.uuid4())
+        
+        session_id = session['chat_session_id']
+        
+        # Save user message to history
+        add_message(session_id, 'user', question)
+        
+        # Get conversation history
+        history = get_history(session_id)
+        
+        logger.info(f"Streaming chat request received: {question[:50]}...")
+        
+        def generate():
+            try:
+                full_response = ""
+                for token in chatting_stream(question, history=history):
+                    full_response += token
+                    yield f"data: {token}\n\n"
+                
+                # Save complete bot response to history
+                add_message(session_id, 'assistant', full_response)
+                
+                yield "data: [DONE]\n\n"
+            except Exception as e:
+                logger.exception("Error in streaming chat")
+                import pymysql
+                error_str = str(e)
+                # Check for pymysql ProgrammingError - don't expose technical details
+                if isinstance(e, pymysql.err.ProgrammingError) or "ProgrammingError" in error_str or "pymysql" in error_str.lower():
+                    error_msg = "I couldn't process your request. Could you please rephrase your question about our products?"
+                else:
+                    error_msg = "I'm sorry, I couldn't process your request. Please try asking about our products, prices, or inventory."
+                yield f"data: {error_msg}\n\n"
+                yield "data: [DONE]\n\n"
+        
+        return Response(generate(), mimetype='text/event-stream', headers={
+            'Cache-Control': 'no-cache',
+            'X-Accel-Buffering': 'no'
+        })
+    except Exception as e:
+        logger.exception("Error in chat_stream endpoint")
+        import pymysql
+        error_str = str(e)
+        # Check for pymysql ProgrammingError - don't expose technical details
+        if isinstance(e, pymysql.err.ProgrammingError) or "ProgrammingError" in error_str or "pymysql" in error_str.lower():
+            return jsonify({"error": "I couldn't process your request. Could you please rephrase your question about our products?"}), 500
+        return jsonify({"error": "An error occurred while processing your request. Please try again."}), 500
+
+
+@app.route("/chat/clear", methods=["POST"])
+def clear_chat_history():
+    """Clear chat history for current session."""
+    try:
+        if 'chat_session_id' in session:
+            session_id = session['chat_session_id']
+            clear_history(session_id)
+            # Generate new session ID
+            session['chat_session_id'] = str(uuid.uuid4())
+            return jsonify({"message": "Chat history cleared"})
+        return jsonify({"message": "No active chat session"})
+    except Exception as e:
+        logger.exception("Error clearing chat history")
         return jsonify({"error": str(e)}), 500
 
 
@@ -322,4 +525,24 @@ def delete_order(order_id):
 if __name__ == '__main__':
     with app.app_context():
         db.create_all()
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    # Production configuration
+    debug_mode = os.getenv('FLASK_DEBUG', 'False').lower() == 'true'  # Default to False for production
+    host = os.getenv('FLASK_HOST', '0.0.0.0')
+    port = int(os.getenv('FLASK_PORT', 5000))
+    use_reloader = os.getenv('FLASK_USE_RELOADER', 'False').lower() == 'true'
+    
+    # Security: Disable debug mode in production
+    if not debug_mode:
+        app.config['DEBUG'] = False
+        app.config['TESTING'] = False
+        logger.info("Running in PRODUCTION mode")
+    else:
+        logger.warning("Running in DEBUG mode - not recommended for production")
+    
+    app.run(
+        debug=debug_mode, 
+        host=host, 
+        port=port,
+        use_reloader=use_reloader,
+        threaded=True  # Enable threading for better concurrency
+    )
